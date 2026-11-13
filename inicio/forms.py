@@ -18,16 +18,16 @@ class SolicitudMiembroForm(forms.Form):
     ciudad = forms.CharField(max_length=100)
     descripcion = forms.CharField(required=False, widget=forms.Textarea)
     rnt_file = forms.FileField(
-        required=False,
-        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'png', 'jpg', 'jpeg'])],
+        required=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
     )
     sanidad_file = forms.FileField(
-        required=False,
-        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'png', 'jpg', 'jpeg'])],
+        required=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
     )
     camara_comercio_file = forms.FileField(
-        required=False,
-        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'png', 'jpg', 'jpeg'])],
+        required=True,
+        validators=[FileExtensionValidator(allowed_extensions=['pdf'])],
     )
 
     def clean_email_contacto(self):
@@ -43,3 +43,4 @@ class SolicitudMiembroForm(forms.Form):
             if uploaded_file and uploaded_file.size > 5 * 1024 * 1024:
                 self.add_error(field_name, 'El archivo no puede superar los 5 MB.')
         return cleaned_data
+    
