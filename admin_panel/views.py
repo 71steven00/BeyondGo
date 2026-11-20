@@ -372,7 +372,7 @@ def gestion_usuarios(request, pk=None, a= None):
     }
     return render(request, 'admin_general/gestion_usuarios.html', context)
 
-
+@never_cache
 @rol_requerido('ADMIN') # Restringe el acceso exclusivamente a usuarios con rol de Administrador
 def gestion_establecimientos(request, pk=None, a=None):
     
@@ -395,7 +395,6 @@ def gestion_establecimientos(request, pk=None, a=None):
                 if form.is_valid():
                     # Guarda temporalmente para asignar el usuario autenticado antes de registrar en la BD
                     nuevo_est = form.save(commit=False)
-                    nuevo_est.usuario = request.user
                     nuevo_est.estado_revision = 'aprobada'
                     nuevo_est.save()
                     form.save_m2m() # Guarda relaciones de muchos a muchos (servicios)
@@ -578,7 +577,7 @@ def guardar_experiencia(form):
     guardar_imagenes_experiencia(form, experiencia)
     return experiencia
 
-
+@never_cache
 @rol_requerido('ADMIN')
 def experiencias(request, pk=None, a=None):
     # Validación para consultar un dato específico si viene el pk
