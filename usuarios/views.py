@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from usuarios.decorators import rol_requerido
+from django.utils.decorators import method_decorator #opcional de prueba
 import secrets  # Generador criptográficamente seguro para códigos de verificación (evita predicciones)
 from django.utils import timezone  # Manejo de marcas de tiempo para expiración de códigos OTP
 from django.utils.decorators import method_decorator
@@ -61,7 +62,7 @@ def panel_guia(request):
 @rol_requerido('TURISTA')
 def inicio_turista(request):
     # Retorna el catálogo o inicio de búsquedas para turistas
-    return render(request, 'ruta/del/archivo.html')
+    return render(request, 'inicio.html')
 
 
 
@@ -147,6 +148,7 @@ class PerfilUsuarioView(UpdateView):
     model = Usuario
     form_class = UsuarioFormPerfil
     def get_object(self):
+        # Esto asegura que la vista siempre cargue y edite al usuario que ha iniciado sesión
         return self.request.user
 
     def get_context_data(self, **kwargs):

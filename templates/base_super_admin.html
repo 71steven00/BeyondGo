@@ -83,6 +83,9 @@
             <a href="{% url 'perfil' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
                 <i class="fa-solid fa-user w-5"></i> Mi Perfil
             </a>
+            <a href="{% url 'inicio' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
+                <i class="fa-solid fa-user w-5"></i> Ir al Inicio
+            </a>
             <form action="{% url 'logout' %}" method="post" class="w-full">
                 {% csrf_token %}
                 <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-rose-500/10 text-rose-400 text-sm transition">
