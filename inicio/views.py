@@ -18,8 +18,9 @@ def pagina_inicio(request):
 def hazte_miembro(request):
     form = SolicitudMiembroForm(request.POST or None, request.FILES or None)
     if request.method == 'POST' and form.is_valid():
+        tipos_hospedaje = ('Hotel','Glamping','Cabaña', 'Hostal')
         datos = form.cleaned_data
-        rol = 'ADMIN_H' if datos['tipo_establecimiento'] == 'Hotel' else 'ADMIN_R'
+        rol = 'ADMIN_H' if datos['tipo_establecimiento'] in tipos_hospedaje else 'ADMIN_R'
 
         try:
             with transaction.atomic():

@@ -6,7 +6,6 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Layout, Field
 from phonenumber_field.widgets import RegionalPhoneNumberWidget
 
-
 class UsuarioForm(forms.ModelForm):
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={
@@ -203,12 +202,12 @@ class UsuarioFormPerfil(forms.ModelForm):
             
         # Inyectamos clases directas a los controles de Crispy
         self.helper.layout = Layout(
-            Field('first_name', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
-            Field('last_name', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
-            Field('email', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
-            Field('telefono'),
-            Field('numero_documento', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
-            Field('fecha_nacimiento', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text-white focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
+            Field('first_name', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
+            Field('last_name', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
+            Field('email', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
+            Field('telefono',),
+            Field('numero_documento', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
+            Field('fecha_nacimiento', css_class='w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'),
         )
         self.helper.label_class = '!text-gray-200 font-semibold'
         self.helper.asterisk_field_css_class = ''
@@ -240,8 +239,8 @@ class UsuarioFormPerfil(forms.ModelForm):
             'tipo_documento'
         ]
         widgets = {
-            'telefono': RegionalPhoneNumberWidget(attrs={
-                'class': 'w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'
+            'telefono': forms.TextInput(attrs={
+                'class': 'w-full px-4 py-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl !text- focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:bg-white/15 transition-all'
             }),
         }
 
