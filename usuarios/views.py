@@ -62,7 +62,7 @@ def panel_guia(request):
 @rol_requerido('TURISTA')
 def inicio_turista(request):
     # Retorna el catálogo o inicio de búsquedas para turistas
-    return render(request, 'ruta/del/archivo.html')
+    return render(request, 'inicio.html')
 
 
 

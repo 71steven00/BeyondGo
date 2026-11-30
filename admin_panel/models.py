@@ -57,3 +57,11 @@ class Servicio(models.Model):
     def __str__(self):
         return self.nombre
     
+
+# 3.Agenda del guia para Verificar cuando esta disponible.
+
+class Agenda_guia(models.Model):
+    fecha_inicio = models.DateTimeField()
+    fecha_fin = models.DateTimeField()
+    guia = models.IntegerField((""))
+    
