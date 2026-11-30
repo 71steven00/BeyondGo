@@ -1,193 +1,280 @@
 {% extends "base_inicio.html" %}
 {% load static %}
 
-{% block header_content %}
-   {% include 'components/header.html' with header_bg_image="/static/img/Arca.avif" header_title="<span class='text-emerald-400'>EL LUGAR DEL</span>, MAJESTUOSO LAGO DE TOTA." header_subtitle="Explora la riqueza cultural, gastronómica y natural de nuestro hermoso municipio." %}
-{% endblock %}
-
 {% block title %}Hospedaje | Beyond Go{% endblock %}
 
-{% block content %}
-    <div class="container mx-auto px-4 py-8">
-        
-        <!-- ENCABEZADO DE RESULTADOS Y CONTEO DINÁMICO -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-            <div>
-                <h1 class="text-3xl font-bold text-slate-900">Hospedaje</h1>
-                <p class="text-sm font-semibold text-slate-500 mt-1">
-                    {{ hoteles.count }} propiedades encontradas en Aquitania
-                </p>
-            </div>
-        </div>
+{% block header_content %}
+<header class="relative isolate z-20 flex min-h-[360px] items-center justify-center bg-slate-950 px-4 pb-10 pt-28 text-center sm:min-h-[390px]">
+    <img src="{% static 'img/hospedaje_inicio.avif' %}" alt="Lago de Tota Hospedaje" class="absolute inset-0 -z-20 h-full w-full object-cover">
+    <div class="absolute inset-0 -z-10 bg-slate-950/60"></div>
+    <div class="mx-auto w-full max-w-3xl text-white">
+        <p class="mb-3 text-xs font-bold uppercase tracking-[0.3em] text-emerald-300 sm:text-sm">Beyond Go · Lago de Tota</p>
+        <h1 class="text-3xl font-extrabold uppercase leading-tight sm:text-5xl">
+            Encuentra <span class="text-emerald-400">Tu Refugio</span>
+        </h1>
+        <p class="mx-auto mt-3 max-w-xl text-sm text-slate-200 sm:text-base">
+            Estadías seleccionadas en el corazón de las tierras altas de Boyacá.
+        </p>
 
-        <!-- DISEÑO DE DOS COLUMNAS: IZQ (Tarjetas) / DER (Filtros) -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        <!-- BARRA DE FILTROS SUPERIOR -->
+        <form method="get" action="{% url 'hospedaje' %}" class="mx-auto mt-8 grid max-w-4xl gap-2 rounded-2xl bg-white p-3 text-left shadow-2xl sm:grid-cols-[1fr_1fr_1fr_auto] sm:rounded-full sm:p-2">
             
-            <!-- COLUMNA IZQUIERDA: Tarjetas de Establecimientos Dinámicas -->
-            <div class="lg:col-span-3">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {% for establecimiento in hoteles %}
-                        <div class="relative bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
-                            
-                            <!-- Imagen de portada -->
-                            <div class="relative h-48 w-full bg-slate-100 overflow-hidden">
-                                {% if establecimiento.url_img %}
-                                    <img src="{{ establecimiento.url_img.url }}" alt="{{ establecimiento.nombre }}" class="w-full h-full object-cover">
-                                {% else %}
-                                    <div class="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
-                                        <i class="fa-regular fa-image text-3xl"></i>
-                                    </div>
-                                {% endif %}
-                                
-                                <!-- Badge de tipo -->
-                                <div class="absolute top-3 left-3">
-                                    <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-full text-[10px] font-bold shadow-sm">
-                                        {{ establecimiento.tipo }}
-                                    </span>
-                                </div>
+            <div class="relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-left text-slate-700 transition hover:bg-slate-50 sm:rounded-full">
+                <i class="fa-solid fa-location-dot text-emerald-700" aria-hidden="true"></i>
+                <div class="min-w-0 flex-1">
+                    <label for="filtro-ciudad" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ubicación</label>
+                    <select id="filtro-ciudad" name="ciudad" class="w-full cursor-pointer bg-transparent text-sm font-medium text-slate-800 focus:outline-none">
+                        <option value="">Todas las ubicaciones</option>
+                        {% for ciudad in ciudades_disponibles %}
+                            <option value="{{ ciudad }}" {% if ciudad_seleccionada|lower == ciudad|lower %}selected{% endif %}>{{ ciudad }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
 
-                                <!-- Badge de estado -->
-                                <div class="absolute bottom-3 left-3">
-                                    {% if establecimiento.is_active %}
-                                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold shadow-sm">Disponible</span>
-                                    {% else %}
-                                        <span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full text-[10px] font-bold shadow-sm">No disponible</span>
-                                    {% endif %}
-                                </div>
-                            </div>
+            <div class="relative min-h-11 rounded-xl sm:rounded-full">
+                <button id="abrir-calendario" type="button" aria-label="Seleccionar fecha" class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left text-slate-500 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-600 sm:rounded-full">
+                    <i class="fa-regular fa-calendar text-emerald-700" aria-hidden="true"></i>
+                    <div>
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Fechas</span>
+                        <span id="fecha-experiencia-visible" class="text-sm font-medium text-slate-800">{% if fecha_seleccionada %}{{ fecha_seleccionada|slice:"8:10" }}/{{ fecha_seleccionada|slice:"5:7" }}/{{ fecha_seleccionada|slice:"0:4" }}{% else %}dd/mm/aaaa{% endif %}</span>
+                    </div>
+                </button>
+                <input id="fecha-experiencia" type="date" name="fecha" value="{{ fecha_seleccionada }}" aria-label="Fecha seleccionada" class="pointer-events-none absolute right-0 top-0 h-px w-px opacity-0">
+            </div>
 
-                            <!-- Contenido de la tarjeta -->
-                            <div class="p-5 flex flex-col flex-grow justify-between space-y-3">
-                                <div>
-                                    <h2 class="text-base font-bold text-slate-900 truncate">{{ establecimiento.nombre }}</h2>
-                                    <p class="text-xs text-slate-500 font-medium mt-0.5 flex items-center gap-1">
-                                        <i class="fa-solid fa-location-dot text-slate-400"></i> {{ establecimiento.direccion }}, {{ establecimiento.ciudad }}
-                                    </p>
-                                </div>
-
-                                <!-- Descripción corta -->
-                                <p class="text-xs text-slate-600 line-clamp-2">
-                                    {{ establecimiento.descripcion|default:"Sin descripción registrada." }}
-                                </p>
-
-                                <!-- Servicios reales asociados al establecimiento -->
-                                {% if establecimiento.servicios.all %}
-                                    <div class="flex flex-wrap gap-1.5 pt-1">
-                                        {% for serv in establecimiento.servicios.all %}
-                                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-medium">
-                                                {{ serv.nombre }}
-                                            </span>
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-
-                                <!-- Footer con calificación y detalles -->
-                                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                                    <span class="font-bold text-amber-500 flex items-center gap-1">
-                                        <i class="fa-solid fa-star"></i> 5.0 <span class="text-slate-400 font-normal">(1)</span>
-                                    </span>
-                                    <span class="font-semibold text-emerald-600 hover:underline cursor-pointer">
-                                        Ver detalles &rarr;
-                                    </span>
-                                </div>
-                            </div>
-
-                        </div>
-                    {% empty %}
-                        <div class="col-span-full py-16 text-center bg-white border border-dashed border-slate-200 rounded-2xl">
-                            <i class="fa-solid fa-hotel text-slate-300 text-4xl mb-3"></i>
-                            <p class="text-slate-500 text-sm font-medium">No hay propiedades de hospedaje confirmadas en este momento.</p>
-                        </div>
+            <div class="relative">
+                <select id="filtro-tipo" name="tipo" class="hidden">
+                    <option value="">Todos los tipos</option>
+                    {% for tipo_item in tipos_hospedaje %}
+                        <option value="{{ tipo_item }}" {% if tipo_item in tipos_seleccionados %}selected{% endif %}>{{ tipo_item }}</option>
+                    {% endfor %}
+                </select>
+                <button id="filtro-tipo-boton" type="button" aria-haspopup="listbox" aria-expanded="false" class="flex min-h-12 w-full items-center gap-3 rounded-full border border-slate-200 bg-white px-4 text-left text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-600/30">
+                    <i class="fa-solid fa-hotel text-emerald-700" aria-hidden="true"></i>
+                    <div class="min-w-0 flex-1 truncate">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Alojamiento</span>
+                        <span class="text-sm font-medium text-slate-800 truncate">{% if tipos_seleccionados %}{{ tipos_seleccionados|join:", " }}{% else %}Todos los tipos{% endif %}</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down text-xs text-slate-500 transition-transform" aria-hidden="true"></i>
+                </button>
+                <div id="filtro-tipo-menu" role="listbox" aria-label="Tipo de hospedaje" class="absolute left-0 top-full z-30 mt-2 hidden w-full min-w-52 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-950/15">
+                    <button type="button" role="option" aria-selected="{% if not tipos_seleccionados %}true{% else %}false{% endif %}" data-value="" data-label="Todos los tipos" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-emerald-50 hover:text-emerald-800 {% if not tipos_seleccionados %}bg-emerald-50 font-semibold text-emerald-800{% else %}text-slate-700{% endif %}">
+                        Todos los tipos <i class="fa-solid fa-check text-xs {% if tipos_seleccionados %}invisible{% endif %}" aria-hidden="true"></i>
+                    </button>
+                    {% for tipo_item in tipos_hospedaje %}
+                    <button type="button" role="option" aria-selected="{% if tipo_item in tipos_seleccionados %}true{% else %}false{% endif %}" data-value="{{ tipo_item }}" data-label="{{ tipo_item }}" class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-emerald-50 hover:text-emerald-800 {% if tipo_item in tipos_seleccionados %}bg-emerald-50 font-semibold text-emerald-800{% else %}text-slate-700{% endif %}">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-hotel w-4 text-emerald-700" aria-hidden="true"></i>{{ tipo_item }}</span>
+                        <i class="fa-solid fa-check text-xs {% if tipo_item not in tipos_seleccionados %}invisible{% endif %}" aria-hidden="true"></i>
+                    </button>
                     {% endfor %}
                 </div>
             </div>
 
-<!-- COLUMNA DERECHA: Panel de Filtros Dinámicos con Formulario GET -->
-            <form method="GET" action="{% url 'hospedaje' %}" class="lg:col-span-1 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm sticky top-6 space-y-6">
-                
-                <!-- Cabecera de Filtros -->
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                    <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-filter text-emerald-600 text-xs"></i>
-                        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Filtros Activos</h3>
-                    </div>
-                    <a href="{% url 'hospedaje' %}" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 transition">
-                        Limpiar todo
-                    </a>
-                </div>
+            <button type="submit" aria-label="Buscar hospedaje" class="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 font-semibold text-white transition hover:bg-emerald-800 sm:rounded-full">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <span class="sm:sr-only">Buscar</span>
+            </button>
+        </form>
+    </div>
+</header>
+{% endblock %}
 
-                <!-- 1. TIPO DE PROPIEDAD -->
-                <div>
-                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Tipo de Propiedad</h4>
-                    <div class="space-y-2 text-xs font-medium text-slate-700">
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div>
+            <p class="text-sm font-semibold text-slate-500 mt-1">
+                Mostrando página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} propiedades encontradas)
+            </p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+        
+        <!-- COLUMNA IZQUIERDA: Tarjetas con Animación de Experiencias -->
+        <div class="lg:col-span-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for establecimiento in hoteles %}
+                    <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg flex flex-col justify-between">
                         
-                        <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-                            <div class="flex items-center gap-2.5">
-                                <!-- Usamos name="tipo" y value="Hotel" -->
-                                <input type="checkbox" name="tipo" value="Hotel" {% if 'Hotel' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                                <span class="group-hover:text-emerald-700 transition">Hoteles</span>
-                            </div>
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_hoteles }}</span>
-                        </label>
-
-                        <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" name="tipo" value="Cabaña" {% if 'Cabaña' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                                <span class="group-hover:text-emerald-700 transition">Cabañas</span>
-                            </div>
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_cabanas }}</span>
-                        </label>
-
-                        <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" name="tipo" value="Glamping" {% if 'Glamping' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                                <span class="group-hover:text-emerald-700 transition">Glamping</span>
-                            </div>
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_glamping }}</span>
-                        </label>
-
-                        <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-                            <div class="flex items-center gap-2.5">
-                                <input type="checkbox" name="tipo" value="Hostal" {% if 'Hostal' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                                <span class="group-hover:text-emerald-700 transition">Hostales</span>
-                            </div>
-                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_hostales }}</span>
-                        </label>
-
-                    </div>
-                </div>
-
-                <!-- 2. SERVICIOS -->
-                <div class="pt-4 border-t border-slate-100">
-                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Servicios Disponibles</h4>
-                    <div class="space-y-2 text-xs font-medium text-slate-700">
-                        
-                        {% for servicio in servicios_disponibles %}
-                            <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
-                                <div class="flex items-center gap-2.5">
-                                    <!-- Usamos name="servicios" y el ID del servicio como value -->
-                                    <input type="checkbox" name="servicios" value="{{ servicio.id }}" {% if servicio.id|slugify in servicios_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                                    <span class="group-hover:text-emerald-700 transition">{{ servicio.nombre }}</span>
+                        <!-- Imagen con animación zoom -->
+                        <div class="relative h-48 w-full bg-slate-100 overflow-hidden">
+                            {% if establecimiento.url_img %}
+                                <img src="{{ establecimiento.url_img.url }}" alt="{{ establecimiento.nombre }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-slate-400 bg-slate-100">
+                                    <i class="fa-regular fa-image text-3xl"></i>
                                 </div>
-                                <span class="text-slate-400 text-[10px]">({{ servicio.total_hoteles }})</span>
-                            </label>
-                        {% empty %}
-                            <p class="text-slate-400 text-xs italic py-1">No hay servicios registrados.</p>
-                        {% endfor %}
+                            {% endif %}
+                            
+                            <div class="absolute top-3 left-3 z-10">
+                                <span class="px-2.5 py-1 bg-emerald-600 text-white rounded-full text-[10px] font-bold shadow-sm">
+                                    {{ establecimiento.tipo }}
+                                </span>
+                            </div>
 
+                            <div class="absolute bottom-3 left-3 z-10">
+                                {% if establecimiento.is_active %}
+                                    <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold shadow-sm">Disponible</span>
+                                {% else %}
+                                    <span class="px-2.5 py-1 bg-amber-50 text-amber-600 rounded-full text-[10px] font-bold shadow-sm">No disponible</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Contenido -->
+                        <div class="p-5 flex flex-col flex-grow justify-between space-y-3">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900 truncate">{{ establecimiento.nombre }}</h2>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5 flex items-center gap-1">
+                                    <i class="fa-solid fa-location-dot text-slate-400"></i> {{ establecimiento.direccion }}, {{ establecimiento.ciudad }}
+                                </p>
+                            </div>
+
+                            <p class="text-xs text-slate-600 line-clamp-2">
+                                {{ establecimiento.descripcion|default:"Sin descripción registrada." }}
+                            </p>
+
+                            {% if establecimiento.servicios.all %}
+                                <div class="flex flex-wrap gap-1.5 pt-1">
+                                    {% for serv in establecimiento.servicios.all %}
+                                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-md text-[10px] font-medium">
+                                            {{ serv.nombre }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                                <span class="font-bold text-amber-500 flex items-center gap-1">
+                                    <i class="fa-solid fa-star"></i> 5.0 <span class="text-slate-400 font-normal">(1)</span>
+                                </span>
+                                <span class="font-semibold text-emerald-600 hover:underline cursor-pointer">
+                                    Ver detalles &rarr;
+                                </span>
+                            </div>
+                        </div>
+
+                    </article>
+                {% empty %}
+                    <div class="col-span-full py-16 text-center bg-white border border-dashed border-slate-200 rounded-2xl">
+                        <i class="fa-solid fa-hotel text-slate-300 text-4xl mb-3"></i>
+                        <p class="text-slate-500 text-sm font-medium">No hay propiedades de hospedaje confirmadas con estos filtros.</p>
                     </div>
-                </div>
-
-                <!-- Botón de Aplicar (Cambiado a type="submit") -->
-                <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition shadow-sm cursor-pointer">
-                    Aplicar Filtros
-                </button>
-
-            </form>
-
+                {% endfor %}
             </div>
+
+            <!-- PAGINACIÓN MINIMALISTA (Números y Flechas) -->
+            {% if page_obj.has_other_pages %}
+            <div class="mt-10 flex items-center justify-center gap-2">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if ciudad_seleccionada %}&ciudad={{ ciudad_seleccionada }}{% endif %}{% if fecha_seleccionada %}&fecha={{ fecha_seleccionada }}{% endif %}{% for t in tipos_seleccionados %}&tipo={{ t }}{% endfor %}{% for s in servicios_seleccionados %}&servicios={{ s }}{% endfor %}" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </a>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 font-semibold text-white shadow-sm">{{ num }}</span>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <a href="?page={{ num }}{% if ciudad_seleccionada %}&ciudad={{ ciudad_seleccionada }}{% endif %}{% if fecha_seleccionada %}&fecha={{ fecha_seleccionada }}{% endif %}{% for t in tipos_seleccionados %}&tipo={{ t }}{% endfor %}{% for s in servicios_seleccionados %}&servicios={{ s }}{% endfor %}" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if ciudad_seleccionada %}&ciudad={{ ciudad_seleccionada }}{% endif %}{% if fecha_seleccionada %}&fecha={{ fecha_seleccionada }}{% endif %}{% for t in tipos_seleccionados %}&tipo={{ t }}{% endfor %}{% for s in servicios_seleccionados %}&servicios={{ s }}{% endfor %}" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
 
         </div>
 
+        <!-- COLUMNA DERECHA: Panel de Filtros Laterales -->
+        <form method="GET" action="{% url 'hospedaje' %}" class="lg:col-span-1 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm sticky top-6 space-y-6">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-filter text-emerald-600 text-xs"></i>
+                    <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Filtros Activos</h3>
+                </div>
+                <a href="{% url 'hospedaje' %}" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 transition">
+                    Limpiar todo
+                </a>
+            </div>
+
+            <div>
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Tipo de Propiedad</h4>
+                <div class="space-y-2 text-xs font-medium text-slate-700">
+                    
+                    <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" name="tipo" value="Hotel" {% if 'Hotel' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+                            <span class="group-hover:text-emerald-700 transition">Hoteles</span>
+                        </div>
+                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_hoteles }}</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" name="tipo" value="Cabaña" {% if 'Cabaña' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+                            <span class="group-hover:text-emerald-700 transition">Cabañas</span>
+                        </div>
+                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_cabanas }}</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" name="tipo" value="Glamping" {% if 'Glamping' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+                            <span class="group-hover:text-emerald-700 transition">Glamping</span>
+                        </div>
+                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_glamping }}</span>
+                    </label>
+
+                    <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+                        <div class="flex items-center gap-2.5">
+                            <input type="checkbox" name="tipo" value="Hostal" {% if 'Hostal' in tipos_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+                            <span class="group-hover:text-emerald-700 transition">Hostales</span>
+                        </div>
+                        <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold">{{ total_hostales }}</span>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Servicios Disponibles</h4>
+                <div class="space-y-2 text-xs font-medium text-slate-700">
+                    
+                    {% for servicio in servicios_disponibles %}
+                        <label class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50 transition cursor-pointer group">
+                            <div class="flex items-center gap-2.5">
+                                <input type="checkbox" name="servicios" value="{{ servicio.id }}" {% if servicio.id|slugify in servicios_seleccionados %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+                                <span class="group-hover:text-emerald-700 transition">{{ servicio.nombre }}</span>
+                            </div>
+                            <span class="text-slate-400 text-[10px]">({{ servicio.total_hospedajes }})</span>
+                        </label>
+                    {% empty %}
+                        <p class="text-slate-400 text-xs italic py-1">No hay servicios registrados.</p>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition shadow-sm cursor-pointer">
+                Aplicar Filtros
+            </button>
+
+        </form>
+
     </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/experiencias_calendario_acciones.js' %}"></script>
 {% endblock %}
