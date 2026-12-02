@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "axes",
     'crispy_forms',
     'crispy_tailwind',
+    "django_bootstrap5",
 ]
 
 MIDDLEWARE = [

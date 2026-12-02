@@ -16,7 +16,6 @@
      <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     {% block extra_head %}{% endblock %}
-
     {% block bloque_alertas %}
         {% include 'components/server_alert.html' %}
     {% endblock bloque_alertas %}
@@ -80,8 +79,11 @@
             <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
                 <i class="fa-solid fa-gear w-5"></i> Configuración
             </a>
-            <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
+            <a href="{% url 'perfil' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
                 <i class="fa-solid fa-user w-5"></i> Mi Perfil
+            </a>
+            <a href="{% url 'inicio' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white text-sm transition">
+                <i class="fa-solid fa-user w-5"></i> Ir al Inicio
             </a>
             <form action="{% url 'logout' %}" method="post" class="w-full">
                 {% csrf_token %}
