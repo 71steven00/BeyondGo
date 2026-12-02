@@ -78,7 +78,7 @@ def gestion_solicitudes(request):
                     solicitud.observacion_revision = observacion
                     solicitud.is_active = False
                     solicitud.usuario.is_active = False
-                    solicitud.usuario.save(update_fields=['is_active'])
+                    solicitud.usuario.delete()
                     estado_resultante = 'rechazada'
                 else:
                     solicitud.estado_revision = 'informacion'
