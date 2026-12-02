@@ -66,7 +66,7 @@ def pagina_hospedaje(request):
     servicios_seleccionados = request.GET.getlist('servicios')
 
     tipos_hospedaje = ['Hotel', 'Cabaña', 'Glamping', 'Hostal']
-    base_hospedajes = Establecimiento.objects.filter(tipo__in=tipos_hospedaje)
+    base_hospedajes = Establecimiento.objects.filter(tipo__in=tipos_hospedaje, estado_revision="aprobada", is_active=True )
 
     ciudades_disponibles = (
         base_hospedajes.exclude(ciudad__isnull=True)
@@ -105,7 +105,7 @@ def pagina_hospedaje(request):
     servicios_disponibles = Servicio.objects.annotate(
         total_hospedajes=Count(
             'servicios_establecimiento',
-            filter=Q(servicios_establecimiento__tipo__in=tipos_hospedaje)
+            filter=Q(servicios_establecimiento__tipo__in=tipos_hospedaje,servicios_establecimiento__estado_revision='aprobada', servicios_establecimiento__is_active=True)
         )
     )
 
